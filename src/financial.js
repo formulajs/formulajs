@@ -369,7 +369,7 @@ export function DDB(cost, salvage, life, period, factor) {
   }
 
   // Excel returns #NUM! when life or period is not positive
-  if (cost < 0 || salvage < 0 || life <= 0 || period < 1 || factor <= 0) {
+  if (cost < 0 || salvage < 0 || life <= 0 || period <= 0 || factor <= 0) {
     return error.num
   }
 
