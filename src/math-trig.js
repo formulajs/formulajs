@@ -1283,7 +1283,7 @@ export function QUOTIENT(numerator, denominator) {
     return anyError
   }
 
-  return parseInt(numerator / denominator, 10)
+  return Math.trunc(numerator / denominator)
 }
 
 /**
