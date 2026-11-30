@@ -903,6 +903,7 @@ describe('Statistical', () => {
     const data = [89, 88, 92, 101, 94, 97, 95]
     expect(statistical.RANK.AVG(94, data)).to.equal(4)
     expect(statistical.RANK.AVG(88, data, 1)).to.equal(1)
+    expect(statistical.RANK.AVG(6, [1, 2, 3])).to.equal(error.na)
     expect(statistical.RANK.AVG('invalid', data, 1)).to.equal(error.value)
   })
 
@@ -911,6 +912,7 @@ describe('Statistical', () => {
     expect(statistical.RANK.EQ(data[0], data, 1)).to.equal(5)
     expect(statistical.RANK.EQ(data[4], data)).to.equal(4)
     expect(statistical.RANK.EQ(data[1], data, 1)).to.equal(3)
+    expect(statistical.RANK.EQ(6, [1, 2, 3])).to.equal(error.na)
     expect(statistical.RANK.EQ('invalid', data, true)).to.equal(error.value)
   })
 
