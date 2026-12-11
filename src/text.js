@@ -174,7 +174,11 @@ export function FIND(find_text, within_text, start_num) {
 
   find_text = utils.parseString(find_text)
   within_text = utils.parseString(within_text)
-  start_num = start_num === undefined ? 0 : start_num
+  start_num = start_num === undefined ? 1 : start_num
+  if (start_num < 1) {
+    return error.value
+  }
+
   const found_index = within_text.indexOf(find_text, start_num - 1)
 
   if (found_index === -1) {
