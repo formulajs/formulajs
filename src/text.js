@@ -663,9 +663,37 @@ export function TRIM(text) {
   return text.replace(/\s+/g, ' ').trim()
 }
 
-export const UNICHAR = CHAR
+function isSurrogate(codePoint) {
+  return codePoint >= 0xd800 && codePoint <= 0xdfff
+}
 
-export const UNICODE = CODE
+export function UNICHAR(number) {
+  number = utils.parseNumber(number)
+
+  if (number instanceof Error) {
+    return number
+  }
+
+  const codePoint = Math.trunc(number)
+  if (!Number.isFinite(codePoint) || codePoint <= 0 || codePoint > 0x10ffff) {
+    return error.value
+  }
+
+  return isSurrogate(codePoint) ? error.na : String.fromCodePoint(codePoint)
+}
+
+export function UNICODE(text) {
+  if (text instanceof Error) {
+    return text
+  }
+
+  if (typeof text !== 'string' || text.length === 0) {
+    return error.value
+  }
+
+  const codePoint = text.codePointAt(0)
+  return isSurrogate(codePoint) ? error.value : codePoint
+}
 
 /**
  * Converts text to uppercase.

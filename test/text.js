@@ -402,6 +402,10 @@ describe('Text', () => {
     expect(text.UNICHAR(65)).to.equal('A')
     expect(text.UNICHAR(255)).to.equal('ÿ')
     expect(text.UNICHAR(1000)).to.equal('Ϩ')
+    expect(text.UNICHAR(0x1f600)).to.equal('😀')
+    expect(text.UNICHAR(0x10ffff)).to.equal('\u{10ffff}')
+    expect(text.UNICHAR(0x110000)).to.equal(error.value)
+    expect(text.UNICHAR(0xd800)).to.equal(error.na)
   })
 
   it('UNICODE', () => {
@@ -409,6 +413,8 @@ describe('Text', () => {
     expect(text.UNICODE(error.na)).to.equal(error.na)
     expect(text.UNICODE('A')).to.equal(65)
     expect(text.UNICODE('Ϩ')).to.equal(1000)
+    expect(text.UNICODE('😀Z')).to.equal(0x1f600)
+    expect(text.UNICODE('\ud800')).to.equal(error.value)
   })
 
   it('UPPER', () => {
