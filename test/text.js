@@ -448,11 +448,14 @@ describe('Text', () => {
 
     it('should parse scientific notation string', () => {
       expect(text.VALUE('10E3')).to.equal(10000)
+      expect(text.VALUE('.5E3')).to.equal(500)
     })
 
     it('should parse percentage string', () => {
       expect(text.VALUE('%12')).to.equal(0.12)
       expect(text.VALUE('12%')).to.equal(0.12)
+      expect(text.VALUE('%.5')).to.equal(0.005)
+      expect(text.VALUE('.5%')).to.equal(0.005)
     })
 
     it('should allow numeric input', () => {
@@ -467,15 +470,19 @@ describe('Text', () => {
      */
     it('should parse a number as string', () => {
       expect(text.VALUE('123.45')).to.equal(123.45)
+      expect(text.VALUE('.5')).to.equal(0.5)
+      expect(text.VALUE(' +.05')).to.equal(0.05)
       expect(text.VALUE('10,000')).to.equal(10000)
       expect(text.VALUE('1,210,000')).to.equal(1210000)
       expect(text.VALUE('11 000')).to.equal(11000)
       expect(text.VALUE('-3.14')).to.equal(-3.14)
     })
 
-    it('should parse dollar monetary string', () => {
+    it('should parse monetary strings', () => {
       expect(text.VALUE('$1000')).to.equal(1000)
       expect(text.VALUE('$11,000')).to.equal(11000)
+      expect(text.VALUE('$.50')).to.equal(0.5)
+      expect(text.VALUE('₹.5')).to.equal(0.5)
     })
 
     /**
@@ -483,6 +490,8 @@ describe('Text', () => {
      */
     it('could be less permissive', () => {
       expect(text.VALUE('EUR1000')).to.equal(1000)
+      expect(text.VALUE('S/. 12')).to.equal(12)
+      expect(text.VALUE('Rs.50')).to.equal(50)
     })
   })
 })
