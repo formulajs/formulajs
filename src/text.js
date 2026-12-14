@@ -713,7 +713,14 @@ export function VALUE(text) {
   }
 
   const isPercent = /(%)$/.test(text) || /^(%)/.test(text)
-  text = text.replace(/^[^0-9-]{0,3}/, '')
+
+  // The three-character prefix below can swallow the decimal point in inputs like ".5" and "$.50".
+  if (/^[\s+%\p{Sc}]{0,2}\.\d/u.test(text)) {
+    text = text.slice(text.indexOf('.'))
+  } else {
+    text = text.replace(/^[^0-9-]{0,3}/, '')
+  }
+
   text = text.replace(/[^0-9]{0,3}$/, '')
   text = text.replace(/[ ,]/g, '')
 
