@@ -357,6 +357,24 @@ export function BASE(number, radix, min_length) {
 }
 
 /**
+ * Divides number by significance for the CEILING and FLOOR functions.
+ * In floating point 0.29 / 0.01 is 28.999999999999996, which would floor to 28. A quotient within a few
+ * rounding errors of a whole number is taken as that whole number, so the result does not move to the
+ * next multiple. Quotients of 2^50 and above, where the tolerance reaches 0.5, are left unchanged.
+ *
+ * @param {number} number The number to round.
+ * @param {number} significance The multiple to round to.
+ * @returns {number}
+ */
+function divideBySignificance(number, significance) {
+  const quotient = number / significance
+  const nearest = Math.round(quotient)
+  const tolerance = Math.abs(quotient) * 2 * Number.EPSILON
+
+  return tolerance < 0.5 && Math.abs(quotient - nearest) <= tolerance ? nearest : quotient
+}
+
+/**
  * Rounds a number to the nearest integer or to the nearest multiple of significance.
  *
  * Category: Math and trigonometry
@@ -384,7 +402,7 @@ export function CEILING(number, significance) {
     return error.num
   }
 
-  return Math.ceil(number / significance) * significance
+  return Math.ceil(divideBySignificance(number, significance)) * significance
 }
 
 /**
@@ -417,13 +435,12 @@ CEILING.MATH = (number, significance, mode = 0) => {
   }
 
   significance = Math.abs(significance)
+  const quotient = divideBySignificance(number, significance)
 
   if (mode === 0) {
-    return Math.ceil(number / significance) * significance
+    return Math.ceil(quotient) * significance
   } else {
-    return number > 0
-      ? Math.ceil(number / significance) * significance
-      : Math.floor(number / significance) * significance
+    return number > 0 ? Math.ceil(quotient) * significance : Math.floor(quotient) * significance
   }
 }
 
@@ -791,7 +808,7 @@ export function FLOOR(number, significance) {
     return error.num
   }
 
-  return Math.floor(number / significance) * significance
+  return Math.floor(divideBySignificance(number, significance)) * significance
 }
 
 // TODO: Verify
@@ -822,13 +839,12 @@ FLOOR.MATH = (number, significance = 1, mode = 0) => {
   }
 
   significance = Math.abs(significance)
+  const quotient = divideBySignificance(number, significance)
 
   if (mode === 0) {
-    return Math.floor(number / significance) * significance
+    return Math.floor(quotient) * significance
   } else {
-    return number > 0
-      ? Math.floor(number / significance) * significance
-      : Math.ceil(number / significance) * significance
+    return number > 0 ? Math.floor(quotient) * significance : Math.ceil(quotient) * significance
   }
 }
 
