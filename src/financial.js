@@ -756,19 +756,10 @@ export function IRR(values, guess) {
     return result
   }
 
-  // Memoized NPV to avoid recalculating for the same rates
-  const npvCache = new Map()
-  const cachedNpv = function (rate) {
-    const roundedRate = Math.round(rate * 1e10) / 1e10 // Round to 10 decimal places for caching
+  // Scale the residual tolerance with the cash flows, including very small amounts.
+  const scale = cashFlows.reduce((largest, flow) => Math.max(largest, Math.abs(flow)), 0)
+  const isRoot = (value) => Number.isFinite(value) && Math.abs(value) <= 1e-12 * scale
 
-    if (npvCache.has(roundedRate)) {
-      return npvCache.get(roundedRate)
-    }
-
-    const result = npv(roundedRate)
-    npvCache.set(roundedRate, result)
-    return result
-  }
   // Combined method: Start with Newton-Raphson for speed, then switch to bisection for reliability
   const combinedMethod = function () {
     // Set maximum epsilon for end of iteration
@@ -783,10 +774,10 @@ export function IRR(values, guess) {
     // Try Newton-Raphson until it shows signs of instability
     while (iteration < maxIterations) {
       // Limit Newton-Raphson attempts
-      const currentNpv = cachedNpv(rate)
+      const currentNpv = npv(rate)
 
       // Exit early if we're already close enough
-      if (Math.abs(currentNpv) < epsMax) {
+      if (isRoot(currentNpv)) {
         return rate
       }
 
@@ -797,7 +788,7 @@ export function IRR(values, guess) {
 
       // Calculate approximate derivative using secant method (faster than calculating exact derivative)
       const delta = Math.max(0.0001, Math.abs(rate * 0.0001))
-      const derivNpv = (cachedNpv(rate + delta) - currentNpv) / delta
+      const derivNpv = (npv(rate + delta) - currentNpv) / delta
 
       // Exit if derivative is too small (to avoid division by near-zero)
       if (Math.abs(derivNpv) < epsMax) {
@@ -825,10 +816,10 @@ export function IRR(values, guess) {
 
     // Phase 2: Bisection method for reliability
     // Use current Newton result as a starting point
-    let npvAtRate = cachedNpv(rate)
+    const npvAtRate = npv(rate)
 
     // If Newton's method gave a good answer, return it
-    if (Math.abs(npvAtRate) < epsMax) {
+    if (isRoot(npvAtRate)) {
       return rate
     }
 
@@ -840,38 +831,40 @@ export function IRR(values, guess) {
       a = rate
       // Find b where npv(b) < 0
       b = rate + 0.1
-      while (cachedNpv(b) > 0 && b < 1000) {
-        b = b * 2 + 0.1
+      while (npv(b) > 0 && b < 1000) {
+        b = Math.min(1000, b + Math.max(0.1, Math.abs(b)))
       }
-      if (b >= 1000) return rate // Couldn't find sign change
+      if (npv(b) > 0) return error.num
     } else {
       b = rate
       // Find a where npv(a) > 0
       a = Math.max(-0.99999999, rate - 0.1)
-      while (cachedNpv(a) < 0 && a > -0.99999999) {
+      while (npv(a) < 0 && a > -0.99999999) {
         a = Math.max(-0.99999999, a - 0.1)
       }
-      if (a <= -0.99999999) return rate // Couldn't find sign change
+      if (npv(a) < 0) return error.num
     }
 
     // Perform bisection
     let c
     for (let i = 0; i < maxIterations; i++) {
       c = (a + b) / 2
-      const npvC = cachedNpv(c)
+      const npvC = npv(c)
 
-      if (Math.abs(npvC) < epsMax || Math.abs(b - a) < epsMax) {
+      if (isRoot(npvC)) {
         return c
       }
 
-      if (npvC * cachedNpv(a) < 0) {
+      if (c === a || c === b) break
+
+      if (npvC < 0) {
         b = c
       } else {
         a = c
       }
     }
 
-    return c
+    return error.num
   }
 
   // Execute optimized combined method
