@@ -303,8 +303,9 @@ export function DB(cost, salvage, life, period, month) {
     return error.num
   }
 
-  // Return error if period is greater than life
-  if (period > life) {
+  // A partial first year leaves 12 - month months after the last full period.
+  const finalPartial = month < 12 && life > 0 && period === life + 1
+  if (period > life && !finalPartial) {
     return error.num
   }
 
@@ -322,24 +323,18 @@ export function DB(cost, salvage, life, period, month) {
   // Compute total depreciation
   let total = initial
   let current = 0
-  const ceiling = period === life ? life - 1 : period
+  const ceiling = finalPartial ? life : period
 
   for (let i = 2; i <= ceiling; i++) {
     current = (cost - total) * rate
     total += current
   }
 
-  // Depreciation for the first and last periods are special cases
   if (period === 1) {
-    // First period
     return initial
-  } else if (period === life) {
-    // Last period
-
-    return (cost - total) * rate
-  } else {
-    return current
   }
+
+  return finalPartial ? ((cost - total) * rate * (12 - month)) / 12 : current
 }
 
 /**
