@@ -716,6 +716,17 @@ describe('Financial', () => {
   })
 
   // TODO: support for all browsers
+  it('keeps XIRR above -100% when the first Newton step overshoots', () => {
+    expect(financial.XIRR([-100, 40], [43831, 44561])).to.approximately(Math.sqrt(0.4) - 1, 1e-10)
+    expect(financial.XIRR([-100, 50], [43831, 44196])).to.approximately(-0.5, 1e-10)
+    expect(financial.XIRR([-100, 40], [43831, 44378])).to.approximately(0.4 ** (365 / 547) - 1, 1e-10)
+  })
+
+  it('returns a numeric error when XIRR has no valid root', () => {
+    expect(financial.XIRR([-100, 20], [43831, 43831])).to.equal(error.num)
+    expect(financial.XIRR([-100, 20, -100], [43831, 44196, 44561])).to.equal(error.num)
+  })
+
   it('XIRR', () => {
     const values = [-10000, 2750, 4250, 3250, 2750]
     const dates = ['01/jan/08', '01/mar/08', '30/oct/08', '15/feb/09', '01/apr/09']
