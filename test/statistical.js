@@ -857,6 +857,13 @@ describe('Statistical', () => {
     expect(statistical.POISSON.DIST(2, 'invalid', false)).to.equal(error.value)
   })
 
+  it('PROB keeps outcomes paired with their probabilities', () => {
+    expect(statistical.PROB([100, 0], [0.01, 0.99], 90, 110)).to.equal(0.01)
+    expect(statistical.PROB([0, 100], [0.99, 0.01], 90, 110)).to.equal(0.01)
+    expect(statistical.PROB([100, 0], [0.01, 0.99], 100)).to.equal(0.01)
+    expect(statistical.PROB([1, 1, 2], [0.2, 0.3, 0.5], 1)).to.equal(0.5)
+  })
+
   it('PROB', () => {
     const x = [0, 1, 2, 3]
     const prob = [0.2, 0.3, 0.1, 0.4]
