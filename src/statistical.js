@@ -2259,18 +2259,11 @@ export function PROB(x_range, prob_range, lower_limit, upper_limit) {
     return error.value
   }
 
-  if (lower_limit === upper_limit) {
-    return x_range.indexOf(lower_limit) >= 0 ? prob_range[x_range.indexOf(lower_limit)] : 0
-  }
-
-  const sorted = x_range.sort((a, b) => a - b)
-  const n = sorted.length
-
   let result = 0
 
-  for (let i = 0; i < n; i++) {
-    if (sorted[i] >= lower_limit && sorted[i] <= upper_limit) {
-      result += prob_range[x_range.indexOf(sorted[i])]
+  for (let i = 0; i < x_range.length; i++) {
+    if (x_range[i] >= lower_limit && x_range[i] <= upper_limit) {
+      result += prob_range[i]
     }
   }
 
