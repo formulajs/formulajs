@@ -76,6 +76,12 @@ describe('Statistical', () => {
     expect(statistical.AVERAGEIF()).to.equal(error.na)
   })
 
+  it('AVERAGEIF keeps matching rows aligned across blanks', () => {
+    expect(statistical.AVERAGEIF([0, 1, 0], 1, [null, 100, 900])).to.equal(100)
+    expect(statistical.AVERAGEIF([1, 1, 1], 1, [10, undefined, 30])).to.equal(20)
+    expect(statistical.AVERAGEIF([1, 1, 1], '*', [0, null, 30])).to.equal(15)
+  })
+
   it('AVERAGEIFS', () => {
     expect(statistical.AVERAGEIFS([2, 4, 8, 16], [1, 2, 3, 4], '>2')).to.equal(12)
     expect(statistical.AVERAGEIFS([2, 4, 8, 16], [1, 2, 3, 4], '*')).to.equal(7.5)
