@@ -86,6 +86,7 @@ describe('Statistical', () => {
 
   it('BETA.DIST', () => {
     expect(statistical.BETA.DIST(2, 8, 10, true, 1, 3)).to.approximately(0.6854705810117458, 1e-9)
+    expect(statistical.BETA.DIST(2, 8, 10, false, 1, 3)).to.approximately(1.4837646484375, 1e-9)
     expect(statistical.BETA.DIST(1 / 52, 0.4, 9.6, false)).to.approximately(9.966606842186748, 1e-9)
     expect(statistical.BETA.DIST(1 / 52, 0.4, 9.6, true)).to.approximately(0.5406016379941343, 1e-9)
     expect(statistical.BETA.DIST(2, 8, 10)).to.equal(error.value)
