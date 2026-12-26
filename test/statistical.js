@@ -105,6 +105,16 @@ describe('Statistical', () => {
     expect(statistical.BETA.DIST(3, 8, 10, false, 1, 3)).to.equal(0)
   })
 
+  it('BETA.DIST should use 0 and 1 for empty bounds, as Excel does', () => {
+    // Excel: BETA.DIST(0.5,8,10,TRUE,,)
+    expect(statistical.BETA.DIST(0.5, 8, 10, true, null, null)).to.approximately(0.685470581054688, 1e-9)
+    expect(statistical.BETA.DIST(0.5, 8, 10, true, 0, null)).to.approximately(0.685470581054688, 1e-9)
+    // controls: the same without bounds, and an empty lower bound
+    expect(statistical.BETA.DIST(0.5, 8, 10, true)).to.approximately(0.685470581054688, 1e-9)
+    expect(statistical.BETA.DIST(0.5, 8, 10, true, undefined, undefined)).to.approximately(0.685470581054688, 1e-9)
+    expect(statistical.BETA.DIST(0.5, 8, 10, true, null, 1)).to.approximately(0.685470581054688, 1e-9)
+  })
+
   it('BETA.INV', () => {
     expect(statistical.BETA.INV(0.6854705810117458, 8, 10, 1, 3)).to.approximately(1.9999999999999998, 1e-9)
     expect(statistical.BETA.INV(0.6854705810117458, 'invalid', 10, 1, 3)).to.equal(error.value)

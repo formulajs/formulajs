@@ -10,6 +10,8 @@ describe('Compatibility', () => {
     expect(compatibility.BETADIST(1.5, 8, 10, 1, 3)).to.approximately(172815655 / 4294967296, 1e-9)
     expect(compatibility.BETADIST(0.25, 8, 10)).to.approximately(172815655 / 4294967296, 1e-9)
     expect(compatibility.BETADIST(4, 8, 10, 1, 3)).to.equal(error.num)
+    // empty bounds, Excel: BETADIST(0.5,8,10,,)
+    expect(compatibility.BETADIST(0.5, 8, 10, null, null)).to.approximately(0.685470581054688, 1e-9)
     // control: too few arguments
     expect(compatibility.BETADIST(2, 8)).to.equal(error.value)
   })
