@@ -222,8 +222,8 @@ BETA.DIST = function (x, alpha, beta, cumulative, a, b) {
     return error.value
   }
 
-  a = a === undefined ? 0 : a
-  b = b === undefined ? 1 : b
+  a = a === undefined || a === null ? 0 : a
+  b = b === undefined || b === null ? 1 : b
 
   x = utils.parseNumber(x)
   alpha = utils.parseNumber(alpha)
@@ -235,9 +235,13 @@ BETA.DIST = function (x, alpha, beta, cumulative, a, b) {
     return error.value
   }
 
+  if (x < a || x > b || a === b) {
+    return error.num
+  }
+
   x = (x - a) / (b - a)
 
-  return cumulative ? jStat.beta.cdf(x, alpha, beta) : jStat.beta.pdf(x, alpha, beta)
+  return cumulative ? jStat.beta.cdf(x, alpha, beta) : jStat.beta.pdf(x, alpha, beta) / (b - a)
 }
 
 /**
