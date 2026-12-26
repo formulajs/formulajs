@@ -241,6 +241,20 @@ describe('Text', () => {
     expect(text.REPT(12, 2)).to.equal('1212')
   })
 
+  it('REPT truncates fractional counts after numeric conversion', () => {
+    expect(text.REPT('X', 2.9)).to.equal('XX')
+    expect(text.REPT('ab', '3.5')).to.equal('ababab')
+    expect(text.REPT('X', 0.9)).to.equal('')
+  })
+
+  it('REPT returns a formula error for invalid counts', () => {
+    expect(text.REPT('X', -1)).to.equal(error.value)
+    expect(text.REPT('X', -2.5)).to.equal(error.value)
+    expect(text.REPT('X', Infinity)).to.equal(error.value)
+    expect(text.REPT('X', 'invalid')).to.equal(error.value)
+    expect(text.REPT('X', error.na)).to.equal(error.na)
+  })
+
   it('RIGHT', () => {
     expect(text.RIGHT(error.na, 2)).to.equal(error.na)
     expect(text.RIGHT('text', error.na)).to.equal(error.na)
