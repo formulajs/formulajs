@@ -93,6 +93,18 @@ describe('Statistical', () => {
     expect(statistical.BETA.DIST(2, 8, 'invalid', 1, 3)).to.equal(error.value)
   })
 
+  it('BETA.DIST should return #NUM! outside the bounds, as Excel does', () => {
+    expect(statistical.BETA.DIST(0, 8, 10, false, 1, 3)).to.equal(error.num)
+    expect(statistical.BETA.DIST(4, 8, 10, false, 1, 3)).to.equal(error.num)
+    expect(statistical.BETA.DIST(4, 8, 10, true, 1, 3)).to.equal(error.num)
+    expect(statistical.BETA.DIST(2, 8, 10, false, 3, 1)).to.equal(error.num)
+    expect(statistical.BETA.DIST(2, 8, 10, true, 3, 1)).to.equal(error.num)
+    expect(statistical.BETA.DIST(1, 8, 10, false, 1, 1)).to.equal(error.num)
+    // controls: the bounds themselves are allowed
+    expect(statistical.BETA.DIST(1, 8, 10, false, 1, 3)).to.equal(0)
+    expect(statistical.BETA.DIST(3, 8, 10, false, 1, 3)).to.equal(0)
+  })
+
   it('BETA.INV', () => {
     expect(statistical.BETA.INV(0.6854705810117458, 8, 10, 1, 3)).to.approximately(1.9999999999999998, 1e-9)
     expect(statistical.BETA.INV(0.6854705810117458, 'invalid', 10, 1, 3)).to.equal(error.value)
