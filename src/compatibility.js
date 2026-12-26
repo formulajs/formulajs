@@ -2,8 +2,28 @@ import * as dateTime from './date-time.js'
 import * as engineering from './engineering.js'
 import * as mathTrig from './math-trig.js'
 import * as statistical from './statistical.js'
+import * as error from './utils/error.js'
 
-export const BETADIST = statistical.BETA.DIST
+/**
+ * Returns the beta cumulative distribution function.
+ *
+ * Category: Compatibility
+ *
+ * @param {*} x The value between A and B at which to evaluate the function
+ * @param {*} alpha A parameter of the distribution.
+ * @param {*} beta A parameter of the distribution.
+ * @param {*} [a] Optional. A lower bound to the interval of x.
+ * @param {*} [b] Optional. An upper bound to the interval of x.
+ * @returns
+ */
+export function BETADIST(x, alpha, beta, a, b) {
+  if (arguments.length < 3) {
+    return error.value
+  }
+
+  return statistical.BETA.DIST(x, alpha, beta, true, a, b)
+}
+
 export const BETAINV = statistical.BETA.INV
 export const BINOMDIST = statistical.BINOM.DIST
 export const CEILINGMATH = mathTrig.CEILING.MATH
