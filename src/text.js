@@ -572,6 +572,8 @@ export function TEXT(value, format_text) {
 
   const currencySymbol = format_text.startsWith('$') ? '$' : ''
   const isPercent = format_text.endsWith('%')
+  // Only count mandatory integer digits in simple, ungrouped formats.
+  const integerMask = /^\$?#*(0{2,})(?:\.0+)?%?$/.exec(format_text)
   format_text = format_text.replace(/%/g, '').replace(/\$/g, '')
 
   // count all 0s after the decimal point
@@ -585,12 +587,14 @@ export function TEXT(value, format_text) {
 
   value = FIXED(value, decimalPlaces, noCommas)
 
-  if (value.startsWith('-')) {
-    value = value.replace('-', '')
-    value = '-' + currencySymbol + value
-  } else {
-    value = currencySymbol + value
+  const sign = value.startsWith('-') ? '-' : ''
+  value = value.slice(sign.length)
+
+  if (integerMask) {
+    value = value.replace(/^\d+(?=(?:\.\d+)?$)/, (digits) => digits.padStart(integerMask[1].length, '0'))
   }
+
+  value = sign + currencySymbol + value
 
   if (isPercent) {
     value = value + '%'
