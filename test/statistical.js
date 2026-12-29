@@ -1,5 +1,6 @@
 import { expect } from 'chai'
 
+import * as compatibility from '../src/compatibility.js'
 import * as error from '../src/utils/error.js'
 import * as mathTrig from '../src/math-trig.js'
 import * as statistical from '../src/statistical.js'
@@ -613,6 +614,13 @@ describe('Statistical', () => {
     expect(statistical.LOGNORM.DIST(4, 3.5, 'invalid', false)).to.equal(error.value)
   })
 
+  it('LOGNORMDIST', () => {
+    expect(compatibility.LOGNORMDIST(1, 1, 4)).to.approximately(0.4012936743170763, 1e-9)
+    expect(compatibility.LOGNORMDIST(4, 3.5, 1.2)).to.approximately(0.0390835557068005, 1e-9)
+    expect(compatibility.LOGNORMDIST(4, 3.5, 1.2, false)).to.approximately(0.01761759668181924, 1e-9)
+    expect(compatibility.LOGNORMDIST(4, 3.5, 'invalid')).to.equal(error.value)
+  })
+
   it('LOGNORM.INV', () => {
     expect(statistical.LOGNORM.INV(0.0390835557068005, 3.5, 1.2)).to.approximately(4.000000000000001, 1e-9)
     expect(statistical.LOGNORM.INV(0.0390835557068005, 'invalid', 1.2)).to.equal(error.value)
@@ -757,6 +765,14 @@ describe('Statistical', () => {
     expect(statistical.NORM.S.DIST(1, true)).to.approximately(0.8413447460685429, 1e-9)
     expect(statistical.NORM.S.DIST(1, false)).to.approximately(0.24197072451914337, 1e-9)
     expect(statistical.NORM.S.DIST('invalid', false)).to.equal(error.value)
+  })
+
+  it('NORMSDIST', () => {
+    expect(compatibility.NORMSDIST(-0.5)).to.approximately(0.3085375387259869, 1e-9)
+    expect(compatibility.NORMSDIST(0)).to.equal(0.5)
+    expect(compatibility.NORMSDIST(1.333333)).to.approximately(0.908788726, 1e-9)
+    expect(compatibility.NORMSDIST(1, false)).to.approximately(0.24197072451914337, 1e-9)
+    expect(compatibility.NORMSDIST('invalid')).to.equal(error.value)
   })
 
   it('NORM.S.INV', () => {
