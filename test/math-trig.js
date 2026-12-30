@@ -206,6 +206,23 @@ describe('Math & Trig', () => {
     expect(mathTrig.COMBIN(10, 'invalid')).to.equal(error.value)
   })
 
+  it('COMBIN of more than 170 items', () => {
+    expect(mathTrig.COMBIN(200, 3)).to.equal(1313400)
+    expect(mathTrig.COMBIN(200, 197)).to.equal(1313400)
+    expect(mathTrig.COMBIN(365, 2)).to.equal(66430)
+    expect(mathTrig.COMBIN(200, 0)).to.equal(1)
+    expect(mathTrig.COMBIN(200, 200)).to.equal(1)
+    expect(mathTrig.COMBIN(1000000, 2)).to.equal(499999500000)
+    expect(mathTrig.COMBIN(1000, 500) / 2.7028824094543715e299).to.approximately(1, 1e-9)
+    expect(mathTrig.COMBIN(2000, 1000)).to.equal(error.num)
+  })
+
+  it('COMBIN truncates decimals and rejects negative numbers', () => {
+    expect(mathTrig.COMBIN(5.9, 2.9)).to.equal(10)
+    expect(mathTrig.COMBIN(5, -2)).to.equal(error.num)
+    expect(mathTrig.COMBIN(-5, 2)).to.equal(error.num)
+  })
+
   it('COMBINA', () => {
     expect(mathTrig.COMBINA(undefined, undefined)).to.equal(1)
     expect(mathTrig.COMBINA(10, undefined)).to.equal(1)
