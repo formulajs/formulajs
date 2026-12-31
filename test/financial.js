@@ -433,6 +433,18 @@ describe('Financial', () => {
     expect(financial.DOLLARDE(1.1, 0.5)).to.equal(error.div0)
   })
 
+  it('DOLLARDE preserves the whole part when the quote uses exponential notation', () => {
+    expect(financial.DOLLARDE(1e-7, 2000000)).to.equal(5e-7)
+    expect(financial.DOLLARDE(-1e-7, 2000000)).to.equal(-5e-7)
+    expect(financial.DOLLARDE(1e21, 16)).to.equal(1e21)
+  })
+
+  it('DOLLARFR preserves the whole part when the price uses exponential notation', () => {
+    expect(financial.DOLLARFR(5e-7, 2000000)).to.approximately(1e-7, 1e-20)
+    expect(financial.DOLLARFR(-5e-7, 2000000)).to.approximately(-1e-7, 1e-20)
+    expect(financial.DOLLARFR(1e21, 16)).to.equal(1e21)
+  })
+
   it('DOLLARFR', () => {
     expect(financial.DOLLARFR(1.1, 1)).to.approximately(1.1, 1e-9)
     expect(financial.DOLLARFR(1.5, 2)).to.approximately(1.1, 1e-9)
