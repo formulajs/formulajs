@@ -260,6 +260,11 @@ describe('Financial', () => {
     expect(financial.ACCRINT('2/2/2012', '3/30/2012', '12/4/2013', 0.1, -1000, 2, 0)).to.equal(error.num)
     expect(financial.ACCRINT('2/2/2012', '3/30/2012', '12/4/2013', 0.1, 1000, 3, 0)).to.equal(error.num)
     expect(financial.ACCRINT('2/2/2012', '3/30/2012', '12/4/2013', 0.1, 1000, 2, 5)).to.equal(error.num)
+    // par defaults to 1000
+    expect(financial.ACCRINT('3/1/2008', '8/31/2008', '5/1/2008', 0.1, undefined, 2, 0)).to.approximately(
+      16.666666666666664,
+      1e-9
+    )
   })
 
   it('COUPDAYS', () => {
