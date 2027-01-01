@@ -330,6 +330,20 @@ describe('Text', () => {
       expect(text.TEXT()).to.equal(error.na)
     })
 
+    it('should pad the rounded integer to the number of zero placeholders', () => {
+      expect(text.TEXT(42, '000000')).to.equal('000042')
+      expect(text.TEXT(0, '000')).to.equal('000')
+      expect(text.TEXT(-7, '000')).to.equal('-007')
+      expect(text.TEXT(1234, '000')).to.equal('1234')
+      expect(text.TEXT(9.5, '000')).to.equal('010')
+    })
+
+    it('should exclude optional digits, decimal places and symbols from the padding width', () => {
+      expect(text.TEXT(4.5, '##000.00')).to.equal('004.50')
+      expect(text.TEXT(-2.5, '$000.00')).to.equal('-$002.50')
+      expect(text.TEXT(0.05, '000%')).to.equal('005%')
+    })
+
     it('should format numbers with $ sign', () => {
       expect(text.TEXT(1234567.89, '$#,##0.00')).to.equal('$1,234,567.89')
       expect(text.TEXT(1234.59, '$#,##0.00')).to.equal('$1,234.59')
