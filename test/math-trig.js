@@ -149,6 +149,10 @@ describe('Math & Trig', () => {
     expect(mathTrig.CEILING(-1.234, -0.1)).to.approximately(-1.3, 1e-9)
     expect(mathTrig.CEILING(-1.234, -0.01)).to.approximately(-1.24, 1e-9)
     expect(mathTrig.CEILING(-1.234, -0.001)).to.approximately(-1.234, 1e-9)
+    expect(mathTrig.CEILING(0.07, 0.01)).to.approximately(0.07, 1e-9)
+    expect(mathTrig.CEILING(0.28, 0.01)).to.approximately(0.28, 1e-9)
+    expect(mathTrig.CEILING(-0.07, -0.01)).to.approximately(-0.07, 1e-9)
+    expect(mathTrig.CEILING(0.071, 0.01)).to.approximately(0.08, 1e-9)
   })
 
   it('CEILING.MATH', () => {
@@ -173,6 +177,8 @@ describe('Math & Trig', () => {
     expect(mathTrig.CEILING.MATH(-5.5, 2, 1)).to.equal(-6)
     expect(mathTrig.CEILING.MATH(-5.5, 0.66, -1)).to.equal(-5.94)
     expect(mathTrig.CEILING.MATH(-5.5, 0.33, 1)).to.equal(-5.61)
+    expect(mathTrig.CEILING.MATH(0.07, 0.01)).to.approximately(0.07, 1e-9)
+    expect(mathTrig.CEILING.MATH(-0.07, 0.01, 1)).to.approximately(-0.07, 1e-9)
   })
 
   it('CEILING.PRECISE', () => {
@@ -186,6 +192,7 @@ describe('Math & Trig', () => {
     expect(mathTrig.CEILING.PRECISE(-4.3, 2)).to.equal(-4)
     expect(mathTrig.CEILING.PRECISE(-4.3, -2)).to.equal(-4)
     expect(mathTrig.CEILING.PRECISE(-4.3, 'invalid')).to.equal(error.value)
+    expect(mathTrig.CEILING.PRECISE(0.07, 0.01)).to.approximately(0.07, 1e-9)
   })
 
   it('COMBIN', () => {
@@ -337,6 +344,10 @@ describe('Math & Trig', () => {
     expect(mathTrig.FLOOR(1000, 10.5)).to.equal(997.5)
     expect(mathTrig.FLOOR(7.7, 0.24)).to.equal(7.68)
     expect(mathTrig.FLOOR(-2.5, -2)).to.equal(-2)
+    expect(mathTrig.FLOOR(0.29, 0.01)).to.approximately(0.29, 1e-9)
+    expect(mathTrig.FLOOR(19.99, 0.01)).to.approximately(19.99, 1e-9)
+    expect(mathTrig.FLOOR(0.15, 0.05)).to.approximately(0.15, 1e-9)
+    expect(mathTrig.FLOOR(-0.29, -0.01)).to.approximately(-0.29, 1e-9)
   })
 
   it('FLOOR.PRECISE', () => {
@@ -344,12 +355,13 @@ describe('Math & Trig', () => {
     expect(mathTrig.FLOOR.PRECISE(2, undefined)).to.equal(2)
     expect(mathTrig.FLOOR.PRECISE(undefined, 2)).to.equal(0)
     expect(mathTrig.FLOOR.PRECISE(error.na)).to.equal(error.na)
-    expect(mathTrig.FLOOR.PRECISE(2014.6, 0.2)).to.equal(2014.4)
+    expect(mathTrig.FLOOR.PRECISE(2014.6, 0.2)).to.approximately(2014.6, 1e-9)
     expect(mathTrig.FLOOR.PRECISE(-3.2, -1)).to.equal(-4)
     expect(mathTrig.FLOOR.PRECISE(3.2, 1)).to.equal(3)
     expect(mathTrig.FLOOR.PRECISE(-3.2, 1)).to.equal(-4)
     expect(mathTrig.FLOOR.PRECISE(3.2, -1)).to.equal(3)
     expect(mathTrig.FLOOR.PRECISE(3.2)).to.equal(3)
+    expect(mathTrig.FLOOR.PRECISE(0.29, 0.01)).to.approximately(0.29, 1e-9)
   })
 
   it('FLOOR.MATH', () => {
@@ -372,6 +384,8 @@ describe('Math & Trig', () => {
     expect(mathTrig.FLOOR.MATH(3.2, 'invalid')).to.equal(error.value)
     expect(mathTrig.FLOOR.MATH(-2.5, -2)).to.equal(-4)
     expect(mathTrig.FLOOR.MATH(-2.5, -2, 1)).to.equal(-2)
+    expect(mathTrig.FLOOR.MATH(0.29, 0.01)).to.approximately(0.29, 1e-9)
+    expect(mathTrig.FLOOR.MATH(-0.29, 0.01, 1)).to.approximately(-0.29, 1e-9)
   })
 
   it('GCD', () => {
@@ -406,6 +420,7 @@ describe('Math & Trig', () => {
     expect(mathTrig.ISO.CEILING(-4.3, 2)).to.equal(-4)
     expect(mathTrig.ISO.CEILING(-4.3, -2)).to.equal(-6)
     expect(mathTrig.ISO.CEILING(-4.3, 'invalid')).to.equal(error.value)
+    expect(mathTrig.ISO.CEILING(0.07, 0.01)).to.approximately(0.07, 1e-9)
   })
 
   it('LCM', () => {
