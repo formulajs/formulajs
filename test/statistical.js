@@ -377,8 +377,14 @@ describe('Statistical', () => {
     expect(statistical.F.TEST([1, 3, 5, 7, 9], [1])).to.equal(error.div0)
     expect(statistical.F.TEST([1], [1, 3, 5, 7, 9])).to.equal(error.div0)
     expect(statistical.F.TEST([1], [1])).to.equal(error.div0)
-    expect(statistical.F.TEST([1, 3, 5, 7, 9], [5, 9, 3, 8, 3])).to.approximately(1.282, 1e-3)
-    expect(statistical.F.TEST([4, 2, 5, 1, 3], [8, 3, 9, 0, 1])).to.approximately(0.1497, 1e-4)
+    expect(statistical.F.TEST([2, 2, 2], [1, 3, 5])).to.equal(error.div0)
+    expect(statistical.F.TEST([1, 3, 'invalid'], [1, 3, 5])).to.equal(error.value)
+    // Example from the Excel documentation
+    expect(statistical.F.TEST([6, 7, 9, 15, 21], [20, 28, 31, 38, 40])).to.approximately(0.64831785, 1e-8)
+    expect(statistical.F.TEST([20, 28, 31, 38, 40], [6, 7, 9, 15, 21])).to.approximately(0.64831785, 1e-8)
+    expect(statistical.F.TEST([[6], [7], [9], [15], [21]], [[20, 28, 31, 38, 40]])).to.approximately(0.64831785, 1e-8)
+    expect(statistical.F.TEST([1, 3, 5, 7, 9], [5, 9, 3, 8, 3])).to.approximately(0.81555075, 1e-8)
+    expect(statistical.F.TEST([4, 2, 5, 1, 3], [8, 3, 9, 0, 1])).to.approximately(0.09289494, 1e-8)
   })
 
   it('FISHER', () => {
@@ -1093,8 +1099,29 @@ describe('Statistical', () => {
     expect(statistical.T.TEST(known_x, known_y)).to.approximately(0.923919926765508, 1e-9)
     known_x = [3, 4, 5, 8, 9, 1, 2, 4, 5]
     known_y = [6, 9, 3, 5, 4, 4, 5]
-    expect(statistical.T.TEST(known_x, known_y)).to.approximately(0.6141571469712601, 1e-9)
+    expect(statistical.T.TEST(known_x, known_y)).to.approximately(0.6271306246828249, 1e-9)
     expect(statistical.T.TEST('invalid', known_y)).to.equal(error.value)
+  })
+
+  it('T.TEST with tails and type', () => {
+    // Example from the Excel documentation, paired and two-tailed: 0.196016
+    const array1 = [3, 4, 5, 8, 9, 1, 2, 4, 5]
+    const array2 = [6, 19, 3, 2, 14, 4, 5, 17, 1]
+
+    expect(statistical.T.TEST(array1, array2, 2, 1)).to.approximately(0.19601578, 1e-8)
+    expect(statistical.T.TEST(array1, array2, 2, 2)).to.approximately(0.19199589, 1e-8)
+    expect(statistical.T.TEST(array1, array2, 2, 3)).to.approximately(0.20229392, 1e-8)
+    expect(statistical.T.TEST(array1, array2, 1, 1)).to.approximately(0.09800789, 1e-8)
+    expect(statistical.T.TEST(array1, array2, 1, 2)).to.approximately(0.09599794, 1e-8)
+    expect(statistical.T.TEST(array1, array2, 1, 3)).to.approximately(0.10114696, 1e-8)
+    expect(statistical.T.TEST(array1, array2, 2.9, 1.9)).to.approximately(0.19601578, 1e-8)
+
+    expect(statistical.T.TEST(array1, array2.slice(1), 2, 1)).to.equal(error.na)
+    expect(statistical.T.TEST(array1, array2, 3, 1)).to.equal(error.num)
+    expect(statistical.T.TEST(array1, array2, 2, 4)).to.equal(error.num)
+    expect(statistical.T.TEST(array1, array2, 'invalid', 1)).to.equal(error.value)
+    expect(statistical.T.TEST([1], [2], 2, 1)).to.equal(error.div0)
+    expect(statistical.T.TEST([1, 2, 3], [2, 3, 4], 2, 1)).to.equal(error.div0)
   })
 
   it('TREND', () => {

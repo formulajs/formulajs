@@ -952,7 +952,7 @@ F.INV.RT = function (probability, deg_freedom1, deg_freedom2) {
 }
 
 /**
- * Returns the result of an F-test.
+ * Returns the result of an F-test, the two-tailed probability that the variances in array1 and array2 are not significantly different.
  *
  * Category: Statistical
  *
@@ -969,26 +969,33 @@ F.TEST = (array1, array2) => {
     return error.na
   }
 
+  array1 = utils.flatten(array1)
+  array2 = utils.flatten(array2)
+
   if (array1.length < 2 || array2.length < 2) {
     return error.div0
   }
 
-  const sumOfSquares = (values, x1) => {
-    let sum = 0
+  array1 = utils.parseNumberArray(array1)
+  array2 = utils.parseNumberArray(array2)
 
-    for (let i = 0; i < values.length; i++) {
-      sum += Math.pow(values[i] - x1, 2)
-    }
-
-    return sum
+  if (utils.anyIsError(array1, array2)) {
+    return error.value
   }
 
-  const x1 = mathTrig.SUM(array1) / array1.length
-  const x2 = mathTrig.SUM(array2) / array2.length
-  const sum1 = sumOfSquares(array1, x1) / (array1.length - 1)
-  const sum2 = sumOfSquares(array2, x2) / (array2.length - 1)
+  const variance1 = jStat.variance(array1, true)
+  const variance2 = jStat.variance(array2, true)
 
-  return sum1 / sum2
+  if (variance1 === 0 || variance2 === 0) {
+    return error.div0
+  }
+
+  const degFreedom1 = array1.length - 1
+  const degFreedom2 = array2.length - 1
+  const leftTail = jStat.centralF.cdf(variance1 / variance2, degFreedom1, degFreedom2)
+  const rightTail = jStat.centralF.cdf(variance2 / variance1, degFreedom2, degFreedom1)
+
+  return 2 * Math.min(leftTail, rightTail)
 }
 
 /**
@@ -2804,8 +2811,6 @@ T.INV['2T'] = (probability, deg_freedom) => {
   return Math.abs(jStat.studentt.inv(probability / 2, deg_freedom))
 }
 
-// The algorithm can be found here:
-// http://www.chem.uoa.gr/applets/AppletTtest/Appl_Ttest2.html
 /**
  * Returns the probability associated with a Student's t-test.
  *
@@ -2813,37 +2818,71 @@ T.INV['2T'] = (probability, deg_freedom) => {
  *
  * @param {*} array1 The first data set.
  * @param {*} array2 The second data set.
+ * @param {*} tails Optional. The number of distribution tails, 1 or 2. Default is 2.
+ * @param {*} type Optional. The kind of t-test: 1 is paired, 2 is two-sample equal variance, 3 is two-sample unequal variance. Default is 2.
  * @returns
  */
-T.TEST = (array1, array2) => {
+T.TEST = (array1, array2, tails = 2, type = 2) => {
   array1 = utils.parseNumberArray(utils.flatten(array1))
   array2 = utils.parseNumberArray(utils.flatten(array2))
+  tails = utils.parseNumber(tails)
+  type = utils.parseNumber(type)
 
-  if (utils.anyIsError(array1, array2)) {
+  if (utils.anyIsError(array1, array2, tails, type)) {
     return error.value
   }
 
-  const mean_x = jStat.mean(array1)
-  const mean_y = jStat.mean(array2)
+  tails = Math.trunc(tails)
+  type = Math.trunc(type)
 
-  let s_x = 0
-  let s_y = 0
-  let i
-
-  for (i = 0; i < array1.length; i++) {
-    s_x += Math.pow(array1[i] - mean_x, 2)
+  if (![1, 2].includes(tails) || ![1, 2, 3].includes(type)) {
+    return error.num
   }
 
-  for (i = 0; i < array2.length; i++) {
-    s_y += Math.pow(array2[i] - mean_y, 2)
+  const n1 = array1.length
+  const n2 = array2.length
+
+  if (type === 1 && n1 !== n2) {
+    return error.na
   }
 
-  s_x = s_x / (array1.length - 1)
-  s_y = s_y / (array2.length - 1)
+  if (n1 < 2 || n2 < 2) {
+    return error.div0
+  }
 
-  const t = Math.abs(mean_x - mean_y) / Math.sqrt(s_x / array1.length + s_y / array2.length)
+  let difference
+  let standardError
+  let degFreedom
 
-  return T.DIST['2T'](t, array1.length + array2.length - 2)
+  if (type === 1) {
+    const differences = array1.map((value, i) => value - array2[i])
+
+    difference = jStat.mean(differences)
+    standardError = Math.sqrt(jStat.variance(differences, true) / n1)
+    degFreedom = n1 - 1
+  } else {
+    const variance1 = jStat.variance(array1, true)
+    const variance2 = jStat.variance(array2, true)
+
+    difference = jStat.mean(array1) - jStat.mean(array2)
+
+    if (type === 2) {
+      degFreedom = n1 + n2 - 2
+      const pooled = ((n1 - 1) * variance1 + (n2 - 1) * variance2) / degFreedom
+      standardError = Math.sqrt(pooled * (1 / n1 + 1 / n2))
+    } else {
+      const v1 = variance1 / n1
+      const v2 = variance2 / n2
+      standardError = Math.sqrt(v1 + v2)
+      degFreedom = Math.pow(v1 + v2, 2) / (Math.pow(v1, 2) / (n1 - 1) + Math.pow(v2, 2) / (n2 - 1))
+    }
+  }
+
+  if (standardError === 0) {
+    return error.div0
+  }
+
+  return tails * jStat.studentt.cdf(-Math.abs(difference / standardError), degFreedom)
 }
 
 // Re-export T with statistical methods
