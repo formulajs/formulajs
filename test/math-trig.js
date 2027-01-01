@@ -980,6 +980,7 @@ describe('Math & Trig', () => {
     expect(mathTrig.SUMIF([1, 2, 3, 3, 4, 5], '=3')).to.equal(6)
     expect(mathTrig.SUMIF([1, 'b', 'c', 'b', 'd'], '=b', [1, 2, 3, 4, 5])).to.equal(6)
     expect(mathTrig.SUMIF(['a', 'b', 'c', 'd', 'd'], '<>d', [1, 2, 3, 4, 5])).to.equal(6)
+    expect(mathTrig.SUMIF([['Apple'], ['apple'], ['banana']], 'a*', [[1], [2], [3]])).to.equal(3)
   })
 
   it('SUMIFS', () => {

@@ -152,6 +152,50 @@ function computeExpression(tokens) {
   return evaluate(values, operator)
 }
 
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+/**
+ * Compare text using Excel criteria semantics: case-insensitive matching with
+ * `*` and `?` wildcards, where `~` escapes a wildcard character.
+ *
+ * @param {String} value
+ * @param {String} criteria
+ * @return {Boolean}
+ */
+function matchesTextCriteria(value, criteria) {
+  let pattern = ''
+  let escaping = false
+
+  for (let i = 0; i < criteria.length; i++) {
+    const char = criteria.charAt(i)
+
+    if (escaping) {
+      pattern += escapeRegExp(char)
+      escaping = false
+    } else if (char === '~' && i + 1 < criteria.length && ['*', '?', '~'].includes(criteria.charAt(i + 1))) {
+      escaping = true
+    } else if (char === '*') {
+      pattern += '.*'
+    } else if (char === '?') {
+      pattern += '.'
+    } else {
+      pattern += escapeRegExp(char)
+    }
+  }
+
+  return new RegExp('^' + pattern + '$', 'i').test(value)
+}
+
+function valuesAreEqual(value, criteria) {
+  if (typeof value === 'string' && typeof criteria === 'string') {
+    return matchesTextCriteria(value, criteria)
+  }
+
+  return value == criteria
+}
+
 /**
  * Evaluate values based on passed math operator.
  *
@@ -176,10 +220,10 @@ function evaluate(values, operator) {
       result = values[0] <= values[1]
       break
     case '=':
-      result = values[0] == values[1]
+      result = valuesAreEqual(values[0], values[1])
       break
     case '<>':
-      result = values[0] != values[1]
+      result = !valuesAreEqual(values[0], values[1])
       break
   }
 

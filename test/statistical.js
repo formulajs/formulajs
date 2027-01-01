@@ -286,6 +286,10 @@ describe('Statistical', () => {
         '*'
       )
     ).to.equal(6)
+    expect(statistical.COUNTIF([['Apple'], ['apple'], ['banana']], 'apple')).to.equal(2)
+    expect(statistical.COUNTIF([['Apple'], ['apple'], ['banana']], 'b*')).to.equal(1)
+    expect(statistical.COUNTIF([['Apple'], ['apple'], ['banana']], '?pple')).to.equal(2)
+    expect(statistical.COUNTIF(['*', 'ab'], '~*')).to.equal(1)
   })
 
   it('COUNTIFS', () => {
