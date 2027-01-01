@@ -2374,7 +2374,13 @@ RANK.AVG = (number, ref, order) => {
     }
   }
 
-  return count > 1 ? (2 * ref.indexOf(number) + count + 1) / 2 : ref.indexOf(number) + 1
+  const index = ref.indexOf(number)
+
+  if (index === -1) {
+    return error.na
+  }
+
+  return count > 1 ? (2 * index + count + 1) / 2 : index + 1
 }
 
 /**
@@ -2401,7 +2407,9 @@ RANK.EQ = (number, ref, order) => {
 
   ref = ref.sort(sort)
 
-  return ref.indexOf(number) + 1
+  const index = ref.indexOf(number)
+
+  return index === -1 ? error.na : index + 1
 }
 
 /**
