@@ -928,23 +928,23 @@ export function MIRR(values, finance_rate, reinvest_rate) {
   // Initialize number of values
   const n = values.length
 
-  // Lookup payments (negative values) and incomes (positive values)
-  const payments = []
-  const incomes = []
+  // Discount costs to period zero and compound receipts to the last period.
+  let costs = 0
+  let receipts = 0
 
   for (let i = 0; i < n; i++) {
     if (values[i] < 0) {
-      payments.push(values[i])
-    } else {
-      incomes.push(values[i])
+      costs -= values[i] / Math.pow(1 + finance_rate, i)
+    } else if (values[i] > 0) {
+      receipts += values[i] * Math.pow(1 + reinvest_rate, n - 1 - i)
     }
   }
 
-  // Return modified internal rate of return
-  const num = -NPV(reinvest_rate, incomes) * Math.pow(1 + reinvest_rate, n - 1)
-  const den = NPV(finance_rate, payments) * (1 + finance_rate)
+  if (costs === 0 || receipts === 0) {
+    return error.div0
+  }
 
-  return Math.pow(num / den, 1 / (n - 1)) - 1
+  return Math.pow(receipts / costs, 1 / (n - 1)) - 1
 }
 
 /**
