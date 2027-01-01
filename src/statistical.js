@@ -150,9 +150,13 @@ export function AVERAGEIF(range, criteria, average_range) {
   average_range = average_range || range
 
   const flatAverageRange = utils.flatten(average_range)
-  const flatAverageRangeDefined = flatAverageRange.filter(utils.isDefined)
 
-  average_range = utils.parseNumberArray(flatAverageRangeDefined)
+  if (!flatAverageRange.some(utils.isDefined)) {
+    return error.value
+  }
+
+  // Parsing turns blanks into zeros, so keep the original positions for the blank check.
+  average_range = utils.parseNumberArray(flatAverageRange.slice())
   range = utils.flatten(range)
 
   if (average_range instanceof Error) {
@@ -166,6 +170,10 @@ export function AVERAGEIF(range, criteria, average_range) {
   const tokenizedCriteria = isWildcard ? null : evalExpression.parse(criteria + '')
 
   for (let i = 0; i < range.length; i++) {
+    if (!utils.isDefined(flatAverageRange[i])) {
+      continue
+    }
+
     const value = range[i]
 
     if (isWildcard) {
