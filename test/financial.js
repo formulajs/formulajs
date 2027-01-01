@@ -657,6 +657,10 @@ describe('Financial', () => {
     expect(financial.PV('invalid', 2 * 12, 1000, 10000, 1)).to.equal(error.value)
   })
 
+  it('RATE discounts the remaining payments after the first payment at signing', () => {
+    expect(financial.RATE(20, -17500, 100000, 0, 1)).to.approximately(0.2060905389, 1e-9)
+  })
+
   it('RATE', () => {
     expect(financial.RATE(2 * 12, -1000, -10000, 100000)).to.approximately(0.06517891177181546, 1e-9)
     expect(financial.RATE(2 * 12, -1000, -10000, 100000, 0, 0.1)).to.approximately(0.06517891177181533, 1e-9)

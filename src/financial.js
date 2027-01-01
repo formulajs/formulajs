@@ -1284,6 +1284,15 @@ export function RATE(nper, pmt, pv, fv, type, guess) {
 
   type = type ? 1 : 0
 
+  // With the first payment made now, the perpetuity rate on the remaining
+  // balance bounds a positive rate from above. Start there to avoid the -1 root.
+  if (type === 1 && fv === 0 && nper > 1 && pv + pmt !== 0 && guess >= 0) {
+    const upper = -pmt / (pv + pmt)
+    if (upper * (nper - 1) > 1 && guess < upper) {
+      rate = upper
+    }
+  }
+
   for (let i = 0; i < iterMax; i++) {
     if (rate <= -1) {
       return error.num
