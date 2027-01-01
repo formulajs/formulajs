@@ -458,11 +458,26 @@ export function COMBIN(number, number_chosen) {
     return anyError
   }
 
-  if (number < number_chosen) {
+  const n = Math.floor(number)
+  const k = Math.floor(number_chosen)
+
+  if (k < 0 || n < k) {
     return error.num
   }
 
-  return FACT(number) / (FACT(number_chosen) * FACT(number - number_chosen))
+  // Multiply term by term: factorials overflow above 170!, long before the result does.
+  const terms = Math.min(k, n - k)
+  let result = 1
+
+  for (let i = 1; i <= terms; i++) {
+    result = (result * (n - terms + i)) / i
+
+    if (result === Infinity) {
+      return error.num
+    }
+  }
+
+  return result
 }
 
 /**

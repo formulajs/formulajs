@@ -841,6 +841,25 @@ describe('Statistical', () => {
     expect(statistical.PERMUT(100, 'invalid')).to.equal(error.value)
   })
 
+  it('PERMUT of more than 170 items', () => {
+    expect(statistical.PERMUT(365, 2)).to.equal(132860)
+    expect(statistical.PERMUT(1000, 3)).to.equal(997002000)
+    expect(statistical.PERMUT(200, 0)).to.equal(1)
+    expect(statistical.PERMUT(200, 200)).to.equal(error.num)
+  })
+
+  it('PERMUT truncates decimals and rejects numbers out of range', () => {
+    expect(statistical.PERMUT(5.9, 2.9)).to.equal(20)
+    expect(statistical.PERMUT(3, 5)).to.equal(error.num)
+    expect(statistical.PERMUT(5, -2)).to.equal(error.num)
+    expect(statistical.PERMUT(-3, 2)).to.equal(error.num)
+  })
+
+  it('HYPGEOM.DIST and BINOM.DIST.RANGE with more than 170 items', () => {
+    expect(statistical.HYPGEOM.DIST(3, 10, 30, 200, false)).to.approximately(0.12991430761590689, 1e-9)
+    expect(statistical.BINOM.DIST.RANGE(200, 0.5, 90, 110)).to.approximately(0.86263334913136935, 1e-9)
+  })
+
   it('PERMUTATIONA', () => {
     expect(statistical.PERMUTATIONA(3, 2)).to.equal(9)
     expect(statistical.PERMUTATIONA('invalid', 2)).to.equal(error.value)

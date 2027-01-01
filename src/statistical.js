@@ -2168,7 +2168,25 @@ export function PERMUT(number, number_chosen) {
     return error.value
   }
 
-  return mathTrig.FACT(number) / mathTrig.FACT(number - number_chosen)
+  const n = Math.floor(number)
+  const k = Math.floor(number_chosen)
+
+  if (k < 0 || n < k) {
+    return error.num
+  }
+
+  // Multiply term by term: factorials overflow above 170!, long before the result does.
+  let result = 1
+
+  for (let i = 0; i < k; i++) {
+    result *= n - i
+
+    if (result === Infinity) {
+      return error.num
+    }
+  }
+
+  return result
 }
 
 /**
