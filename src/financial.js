@@ -487,10 +487,10 @@ export function DOLLARDE(fractional_dollar, fraction) {
   }
 
   // Truncate fraction if it is not an integer
-  fraction = parseInt(fraction, 10)
+  fraction = Math.trunc(fraction)
 
   // Compute integer part
-  let result = parseInt(fractional_dollar, 10)
+  let result = Math.trunc(fractional_dollar)
 
   // Add decimal part
   result += ((fractional_dollar % 1) * Math.pow(10, Math.ceil(Math.log(fraction) / Math.LN10))) / fraction
@@ -532,10 +532,10 @@ export function DOLLARFR(decimal_dollar, fraction) {
   }
 
   // Truncate fraction if it is not an integer
-  fraction = parseInt(fraction, 10)
+  fraction = Math.trunc(fraction)
 
   // Compute integer part
-  let result = parseInt(decimal_dollar, 10)
+  let result = Math.trunc(decimal_dollar)
 
   // Add decimal part
   result += (decimal_dollar % 1) * Math.pow(10, -Math.ceil(Math.log(fraction) / Math.LN10)) * fraction
