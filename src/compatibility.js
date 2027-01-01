@@ -32,7 +32,20 @@ export const GAMMAINV = statistical.GAMMA.INV
 export const GAMMALNPRECISE = statistical.GAMMALN.PRECISE
 export const HYPGEOMDIST = statistical.HYPGEOM.DIST
 export const LOGINV = statistical.LOGNORM.INV
-export const LOGNORMDIST = statistical.LOGNORM.DIST
+
+/**
+ * Returns the cumulative lognormal distribution.
+ *
+ * Category: Compatibility
+ *
+ * @param {*} x The value at which to evaluate the function.
+ * @param {*} mean The mean of ln(x).
+ * @param {*} standard_dev The standard deviation of ln(x).
+ * @param {*} [cumulative] Optional. Pass FALSE for the density as in LOGNORM.DIST.
+ */
+export const LOGNORMDIST = (x, mean, standard_dev, cumulative = true) =>
+  statistical.LOGNORM.DIST(x, mean, standard_dev, cumulative)
+
 export const LOGNORMINV = statistical.LOGNORM.INV
 export const MODEMULT = statistical.MODE.MULT
 export const MODESNGL = statistical.MODE.SNGL
@@ -40,7 +53,17 @@ export const NEGBINOMDIST = statistical.NEGBINOM.DIST
 export const NETWORKDAYSINTL = dateTime.NETWORKDAYS.INTL
 export const NORMDIST = statistical.NORM.DIST
 export const NORMINV = statistical.NORM.INV
-export const NORMSDIST = statistical.NORM.S.DIST
+
+/**
+ * Returns the standard normal cumulative distribution.
+ *
+ * Category: Compatibility
+ *
+ * @param {*} z The value for which you want the distribution.
+ * @param {*} [cumulative] Optional. Pass FALSE for the density as in NORM.S.DIST.
+ */
+export const NORMSDIST = (z, cumulative = true) => statistical.NORM.S.DIST(z, cumulative)
+
 export const NORMSINV = statistical.NORM.S.INV
 export const PERCENTILEEXC = statistical.PERCENTILE.EXC
 export const PERCENTILEINC = statistical.PERCENTILE.INC
