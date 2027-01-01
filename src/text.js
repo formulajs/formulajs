@@ -422,11 +422,11 @@ export function REPT(text, number_times) {
   text = utils.parseString(text)
   number_times = utils.parseNumber(number_times)
 
-  if (number_times instanceof Error) {
-    return number_times
+  if (!Number.isFinite(number_times) || number_times < 0) {
+    return error.value
   }
 
-  return new Array(number_times + 1).join(text)
+  return text.repeat(number_times)
 }
 
 /**
