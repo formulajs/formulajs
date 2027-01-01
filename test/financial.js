@@ -505,6 +505,11 @@ describe('Financial', () => {
         0.05715142887178453,
         1e-9
       )
+      expect(financial.IRR([-100, 200, -110])).to.equal(error.num)
+      expect(financial.IRR([-100, 300, -250], 0.5)).to.equal(error.num)
+      expect(financial.IRR([-1000, 1500, -700], -0.5)).to.equal(error.num)
+      expect(financial.IRR([-1e-12, 2e-12, -1.1e-12])).to.equal(error.num)
+      expect(financial.IRR([-100, 40])).to.approximately(-0.6, 1e-9)
       expect(financial.IRR([12000, 15000, 18000, 21000, 24000])).to.equal(error.num)
       expect(financial.IRR([-12000, -15000, -18000, -21000, -24000])).to.equal(error.num)
       expect(financial.IRR([-12000, -15000, -18000, -21000, -24000], 'invalid')).to.equal(error.value)
