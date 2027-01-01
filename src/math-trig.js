@@ -1400,6 +1400,20 @@ export function ROMAN(number) {
 }
 
 /**
+ * Multiplies a number by 10 to the power of exponent by moving the decimal point in its string form.
+ * Numbers that JavaScript writes in exponent form (below 1e-6 or from 1e21) keep their own exponent.
+ *
+ * @param {number} number The number to shift.
+ * @param {number} exponent The power of 10.
+ * @returns {number}
+ */
+function shiftDecimal(number, exponent) {
+  const [mantissa, numberExponent = 0] = String(number).split('e')
+
+  return Number(mantissa + 'e' + (Number(numberExponent) + exponent))
+}
+
+/**
  * The core logic for all Excel rounding functions.
  * Applies the specific Math strategy (round/ceil/floor) to the absolute value.
  *
@@ -1425,14 +1439,11 @@ function roundBase(number, num_digits, roundFn) {
   // Shift the decimal point using scientific notation strings.
   // Use strings because standard math (e.g., 1.005 * 100) introduces
   // artifacts like 100.499999... which rounds incorrectly.
-  let pair = (val + 'e' + num_digits).split('e')
-
   // Apply the specific rounding strategy (round, floor, or ceil)
-  const shifted = roundFn(pair[0] + 'e' + pair[1])
+  const shifted = roundFn(shiftDecimal(val, num_digits))
 
   // Shift back
-  pair = (shifted + 'e' + -num_digits).split('e')
-  const rounded = Number(pair[0] + 'e' + pair[1])
+  const rounded = shiftDecimal(shifted, -num_digits)
 
   // Restore sign
   return rounded * sign
@@ -2024,15 +2035,5 @@ export function TANH(number) {
  * @returns
  */
 export function TRUNC(number, num_digits) {
-  number = utils.parseNumber(number)
-  num_digits = utils.parseNumber(num_digits)
-  const anyError = utils.anyError(number, num_digits)
-
-  if (anyError) {
-    return anyError
-  }
-
-  const sign = number > 0 ? 1 : -1
-
-  return (sign * Math.floor(Math.abs(number) * Math.pow(10, num_digits))) / Math.pow(10, num_digits)
+  return roundBase(number, num_digits, Math.floor)
 }
