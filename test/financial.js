@@ -345,9 +345,17 @@ describe('Financial', () => {
     expect(financial.DB(1000000, 100000, 6, -1, 6)).to.equal(error.num)
     expect(financial.DB(1000000, 100000, 6, 1, -1)).to.equal(error.num)
     expect(financial.DB(1000000, 100000, 6, 1, 13)).to.equal(error.num)
-    expect(financial.DB(1000000, 100000, 6, 7, 6)).to.equal(error.num)
+    expect(financial.DB(1000000, 100000, 6, 8, 6)).to.equal(error.num)
+    expect(financial.DB(1000000, 100000, 6, 7)).to.equal(error.num)
+    expect(financial.DB(1000000, 100000, 6, 7, 12)).to.equal(error.num)
     expect(financial.DB(1000000, 1000000, 6, 1, 6)).to.equal(0)
     expect(financial.DB(100000, 1000000, 6, 1, 6)).to.equal(0)
+  })
+
+  it('prorates the last DB period when the first year is partial', () => {
+    expect(financial.DB(1000000, 100000, 6, 7, 7)).to.approximately(15845.098473848071, 1e-9)
+    expect(financial.DB(1000, 100, 1, 1, 6)).to.equal(450)
+    expect(financial.DB(1000, 100, 1, 2, 6)).to.equal(247.5)
   })
 
   it('DDB', () => {
