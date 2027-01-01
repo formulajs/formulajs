@@ -745,6 +745,9 @@ WORKDAY.INTL = (start_date, days, weekend, holidays) => {
 
   if (weekend === undefined) {
     weekend = WEEKEND_TYPES[1]
+  } else if (typeof weekend === 'string' && new RegExp('^[01]{7}$').test(weekend)) {
+    const maskIndex = [1, 2, 3, 4, 5, 6, 0]
+    weekend = weekend.split('').flatMap((day, index) => (day === '1' ? [maskIndex[index]] : []))
   } else {
     weekend = WEEKEND_TYPES[weekend]
   }
@@ -778,7 +781,7 @@ WORKDAY.INTL = (start_date, days, weekend, holidays) => {
 
     const day = start_date.getDay()
 
-    if (day === weekend[0] || day === weekend[1]) {
+    if (weekend.includes(day)) {
       continue
     }
 

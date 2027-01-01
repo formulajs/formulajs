@@ -293,6 +293,9 @@ describe('Date & Time', () => {
     expect(dateTime.WORKDAY.INTL('1/1/1900', 1).getDate()).to.equal(2)
     expect(dateTime.WORKDAY.INTL('1/1/1905', 1, 2).getDate()).to.equal(3)
     expect(dateTime.WORKDAY.INTL('1/1/1900', 1, 'a')).to.equal(error.value)
+    expect(dateTime.WORKDAY.INTL('1/1/1900', 1, '00000|1')).to.equal(error.value)
+    expect(dateTime.WORKDAY.INTL('2024-01-05', 1, '0000011').getDate()).to.equal(8)
+    expect(dateTime.WORKDAY.INTL('2024-01-05', 1, '0000011').getTime()).to.equal(dateTime.WORKDAY.INTL('2024-01-05', 1, 1).getTime())
   })
 
   it('YEAR', () => {
