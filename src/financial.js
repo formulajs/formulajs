@@ -1591,27 +1591,25 @@ export function XIRR(values, dates, guess) {
     return error.num
   }
 
-  // Initialize guess and resultRate
-  guess = guess || 0.1
-  let resultRate = guess
+  let rate = guess || 0.1
+  const scale = values.reduce((sum, value) => sum + Math.abs(value), 0)
 
-  // Set maximum epsilon for end of iteration
-  const epsMax = 1e-10
+  for (let i = 0; i < 100 && rate > -1 && Number.isFinite(rate); i++) {
+    const residual = irrResult(values, dates, rate)
+    if (Math.abs(residual) <= scale * 1e-12) {
+      return rate
+    }
 
-  // Implement Newton's method
-  let newRate, epsRate, resultValue
-  let contLoop = true
+    const step = residual / irrResultDeriv(values, dates, rate)
+    if (!Number.isFinite(step)) {
+      break
+    }
 
-  do {
-    resultValue = irrResult(values, dates, resultRate)
-    newRate = resultRate - resultValue / irrResultDeriv(values, dates, resultRate)
-    epsRate = Math.abs(newRate - resultRate)
-    resultRate = newRate
-    contLoop = epsRate > epsMax && Math.abs(resultValue) > epsMax
-  } while (contLoop)
+    // A discount factor must stay positive, even for whole-year cash flows.
+    rate = rate - step <= -1 ? (rate - 1) / 2 : rate - step
+  }
 
-  // Return internal rate of return
-  return resultRate
+  return error.num
 }
 
 /**
