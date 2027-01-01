@@ -89,7 +89,8 @@ export function ACOT(number) {
 
   const result = Math.atan(1 / number)
 
-  return result
+  // Excel returns an angle between 0 and pi
+  return result < 0 ? result + Math.PI : result
 }
 
 /**

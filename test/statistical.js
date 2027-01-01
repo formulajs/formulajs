@@ -86,10 +86,33 @@ describe('Statistical', () => {
 
   it('BETA.DIST', () => {
     expect(statistical.BETA.DIST(2, 8, 10, true, 1, 3)).to.approximately(0.6854705810117458, 1e-9)
+    expect(statistical.BETA.DIST(2, 8, 10, false, 1, 3)).to.approximately(1.4837646484375, 1e-9)
     expect(statistical.BETA.DIST(1 / 52, 0.4, 9.6, false)).to.approximately(9.966606842186748, 1e-9)
     expect(statistical.BETA.DIST(1 / 52, 0.4, 9.6, true)).to.approximately(0.5406016379941343, 1e-9)
     expect(statistical.BETA.DIST(2, 8, 10)).to.equal(error.value)
     expect(statistical.BETA.DIST(2, 8, 'invalid', 1, 3)).to.equal(error.value)
+  })
+
+  it('BETA.DIST should return #NUM! outside the bounds, as Excel does', () => {
+    expect(statistical.BETA.DIST(0, 8, 10, false, 1, 3)).to.equal(error.num)
+    expect(statistical.BETA.DIST(4, 8, 10, false, 1, 3)).to.equal(error.num)
+    expect(statistical.BETA.DIST(4, 8, 10, true, 1, 3)).to.equal(error.num)
+    expect(statistical.BETA.DIST(2, 8, 10, false, 3, 1)).to.equal(error.num)
+    expect(statistical.BETA.DIST(2, 8, 10, true, 3, 1)).to.equal(error.num)
+    expect(statistical.BETA.DIST(1, 8, 10, false, 1, 1)).to.equal(error.num)
+    // controls: the bounds themselves are allowed
+    expect(statistical.BETA.DIST(1, 8, 10, false, 1, 3)).to.equal(0)
+    expect(statistical.BETA.DIST(3, 8, 10, false, 1, 3)).to.equal(0)
+  })
+
+  it('BETA.DIST should use 0 and 1 for empty bounds, as Excel does', () => {
+    // Excel: BETA.DIST(0.5,8,10,TRUE,,)
+    expect(statistical.BETA.DIST(0.5, 8, 10, true, null, null)).to.approximately(0.685470581054688, 1e-9)
+    expect(statistical.BETA.DIST(0.5, 8, 10, true, 0, null)).to.approximately(0.685470581054688, 1e-9)
+    // controls: the same without bounds, and an empty lower bound
+    expect(statistical.BETA.DIST(0.5, 8, 10, true)).to.approximately(0.685470581054688, 1e-9)
+    expect(statistical.BETA.DIST(0.5, 8, 10, true, undefined, undefined)).to.approximately(0.685470581054688, 1e-9)
+    expect(statistical.BETA.DIST(0.5, 8, 10, true, null, 1)).to.approximately(0.685470581054688, 1e-9)
   })
 
   it('BETA.INV', () => {
