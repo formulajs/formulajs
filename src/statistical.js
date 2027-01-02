@@ -2917,15 +2917,11 @@ export function TRIMMEAN(range, percent) {
 
   const trim = mathTrig.FLOOR(range.length * percent, 2) / 2
 
-  return jStat.mean(
-    utils.initial(
-      utils.rest(
-        range.sort((a, b) => a - b),
-        trim
-      ),
-      trim
-    )
-  )
+  if (percent < 0 || percent > 1 || trim * 2 === range.length) {
+    return error.num
+  }
+
+  return jStat.mean(range.sort((a, b) => a - b).slice(trim, range.length - trim))
 }
 
 export const VAR = {}

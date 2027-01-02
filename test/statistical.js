@@ -1127,6 +1127,17 @@ describe('Statistical', () => {
   it('TRIMMEAN', () => {
     expect(statistical.TRIMMEAN([4, 5, 6, 7, 2, 3, 4, 5, 1, 2, 3], 0.2)).to.approximately(3.7777777777777777, 1e-9)
     expect(statistical.TRIMMEAN([4, 5, 6, 'invalid', 1, 2, 3], 0.2)).to.equal(error.value)
+    // less than 2 points to exclude: nothing is trimmed
+    expect(statistical.TRIMMEAN([1, 2, 3, 4, 5, 6, 7, 8, 99], 0.1)).to.equal(15)
+    expect(statistical.TRIMMEAN([1, 2, 3, 4, 5, 6, 7, 8, 99], 0)).to.equal(15)
+    expect(statistical.TRIMMEAN([7], 0.5)).to.equal(7)
+    expect(statistical.TRIMMEAN([1, 2, 9], 0.5)).to.equal(4)
+    // 2 points from each end, and no more than that
+    expect(statistical.TRIMMEAN([1, 2, 6, 7, 99], 1)).to.equal(6)
+    expect(statistical.TRIMMEAN([0, 1, 2, 3, 4, 5, 6, 7, 50, 99], 0.4)).to.equal(4.5)
+    expect(statistical.TRIMMEAN([1, 2, 6, 7], 1)).to.equal(error.num)
+    expect(statistical.TRIMMEAN([1, 2, 6], -0.1)).to.equal(error.num)
+    expect(statistical.TRIMMEAN([1, 2, 6], 1.1)).to.equal(error.num)
   })
 
   it('VAR.P', () => {
