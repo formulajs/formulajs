@@ -1155,11 +1155,19 @@ export function MULTINOMIAL() {
   let divisor = 1
 
   for (let i = 0; i < args.length; i++) {
+    const factor = FACT(args[i])
+
+    if (factor instanceof Error) {
+      return factor
+    }
+
     sum += args[i]
-    divisor *= FACT(args[i])
+    divisor *= factor
   }
 
-  return FACT(sum) / divisor
+  const numerator = FACT(sum)
+
+  return numerator instanceof Error ? numerator : numerator / divisor
 }
 
 /**
