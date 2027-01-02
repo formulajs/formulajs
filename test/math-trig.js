@@ -683,6 +683,10 @@ describe('Math & Trig', () => {
     expect(mathTrig.MULTINOMIAL(2, 3, 4)).to.equal(1260)
     expect(mathTrig.MULTINOMIAL([2, 3, 4])).to.equal(1260)
     expect(mathTrig.MULTINOMIAL([2, 'invalid', 4])).to.equal(error.value)
+    expect(mathTrig.MULTINOMIAL(-1, 2)).to.equal(error.num)
+    expect(mathTrig.MULTINOMIAL(170, 0)).to.equal(1)
+    expect(mathTrig.MULTINOMIAL(170, 1)).to.equal(error.num)
+    expect(mathTrig.MULTINOMIAL(100, 50, 30)).to.equal(error.num)
   })
 
   describe('MUNIT', () => {
