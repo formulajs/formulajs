@@ -153,6 +153,16 @@ describe('Engineering', () => {
     expect(engineering.CONVERT(1, 'mi', 'yard')).to.equal(error.na)
     expect(engineering.CONVERT(2000, 'l', 'm3')).to.equal(2)
     expect(engineering.CONVERT(2000, 'l', 'm^3')).to.equal(2)
+    expect(engineering.CONVERT(1, 'pica', 'in')).to.approximately(1 / 6, 1e-12)
+    expect(engineering.CONVERT(1, 'Pica', 'in')).to.approximately(1 / 72, 1e-12)
+    expect(engineering.CONVERT(1, 'Pica2', 'in2')).to.approximately(1 / 72 ** 2, 1e-12)
+    expect(engineering.CONVERT(1, 'Pica3', 'in3')).to.approximately(1 / 72 ** 3, 1e-12)
+    expect(engineering.CONVERT(1, 'ly3', 'm3')).to.approximately(8.46786664623715e47, 1e33)
+    expect(engineering.CONVERT(1, 'ua', 'm')).to.approximately(1.49597870691667e11, 1e-3)
+    expect(engineering.CONVERT(1, 'eV', 'J')).to.approximately(1.602176634e-19, 1e-28)
+    expect(engineering.CONVERT(10000, 'ga', 'T')).to.approximately(1, 1e-12)
+    expect(engineering.CONVERT(1, 'Mx', 'Wb')).to.approximately(1e-8, 1e-16)
+    expect(engineering.CONVERT(1, 'ph', 'lx')).to.equal(10000)
   })
 
   it('DEC2BIN', () => {
