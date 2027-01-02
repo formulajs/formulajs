@@ -391,16 +391,16 @@ CHISQ.DIST = (x, deg_freedom, cumulative) => {
  * @returns
  */
 CHISQ.DIST.RT = (x, deg_freedom) => {
-  if (!x | !deg_freedom) {
+  if ((!x && x !== 0) || (!deg_freedom && deg_freedom !== 0)) {
     return error.na
-  }
-
-  if (x < 1 || deg_freedom > Math.pow(10, 10)) {
-    return error.num
   }
 
   if (typeof x !== 'number' || typeof deg_freedom !== 'number') {
     return error.value
+  }
+
+  if (x < 0 || deg_freedom < 1 || deg_freedom > Math.pow(10, 10)) {
+    return error.num
   }
 
   return 1 - jStat.chisquare.cdf(x, deg_freedom)
@@ -2725,6 +2725,11 @@ T.DIST = (x, deg_freedom, cumulative) => {
     return error.num
   }
 
+  // The third argument is the number of tails here, as in TDIST, which takes no negative x
+  if (x < 0) {
+    return error.num
+  }
+
   return cumulative === 1 ? T.DIST.RT(x, deg_freedom) : T.DIST['2T'](x, deg_freedom)
 }
 
@@ -2767,7 +2772,7 @@ T.DIST.RT = function (x, deg_freedom) {
     return error.na
   }
 
-  if (x < 0 || deg_freedom < 1) {
+  if (deg_freedom < 1) {
     return error.num
   }
 

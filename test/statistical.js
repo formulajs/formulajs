@@ -125,6 +125,14 @@ describe('Statistical', () => {
     expect(statistical.CHISQ.DIST.RT(4, 1.01 * Math.pow(10, 10))).to.equal(error.num)
     expect(statistical.CHISQ.DIST.RT('hello', 4)).to.equal(error.value)
     expect(statistical.CHISQ.DIST.RT(3, 4)).to.approximately(0.5578254, 1e-6)
+    expect(statistical.CHISQ.DIST.RT(3, 0)).to.equal(error.num)
+    expect(statistical.CHISQ.DIST.RT(3, 0.5)).to.equal(error.num)
+    expect(statistical.CHISQ.DIST.RT(3, '0.5')).to.equal(error.value)
+    expect(statistical.CHISQ.DIST.RT('0.5', 4)).to.equal(error.value)
+    expect(statistical.CHISQ.DIST.RT(0, 4)).to.equal(1)
+    // with 2 degrees of freedom the probability is exp(-x / 2)
+    expect(statistical.CHISQ.DIST.RT(0.5, 2)).to.approximately(Math.exp(-0.25), 1e-9)
+    expect(statistical.CHISQ.DIST.RT(0.9, 2)).to.approximately(Math.exp(-0.45), 1e-9)
   })
 
   it('CHISQ.INV', () => {
@@ -1060,6 +1068,8 @@ describe('Statistical', () => {
   it('T.DIST', () => {
     expect(statistical.T.DIST(1.959999998, 60, 0)).to.equal(error.num)
     expect(statistical.T.DIST(8, 'invalid', 1)).to.equal(error.value)
+    expect(statistical.T.DIST(-1, 60, 1)).to.equal(error.num)
+    expect(statistical.T.DIST(-1, 60, 2)).to.equal(error.num)
     expect(statistical.T.DIST(1.959999998, 60, 1)).to.approximately(0.027322465, 1e-9)
     expect(statistical.T.DIST(1.959999998, 60, 2)).to.approximately(0.05464493, 1e-9)
     expect(statistical.T.DIST(3.31, 4, 1)).to.approximately(0.014827220522043, 1e-9)
@@ -1080,7 +1090,11 @@ describe('Statistical', () => {
   it('T.DIST.RT', () => {
     expect(statistical.T.DIST.RT()).to.equal(error.na)
     expect(statistical.T.DIST.RT(1)).to.equal(error.na)
-    expect(statistical.T.DIST.RT(-1, 1)).to.equal(error.num)
+    // with 1 degree of freedom the probability is 1/2 - atan(x) / pi
+    expect(statistical.T.DIST.RT(-1, 1)).to.approximately(0.75, 1e-7)
+    expect(statistical.T.DIST.RT(-Math.sqrt(3), 1)).to.approximately(5 / 6, 1e-7)
+    expect(statistical.T.DIST.RT(0, 1)).to.approximately(0.5, 1e-7)
+    expect(statistical.T.DIST.RT(-1, 0)).to.equal(error.num)
     expect(statistical.T.DIST.RT(1.1, 0)).to.equal(error.num)
     expect(statistical.T.DIST.RT('hello', 1)).to.equal(error.value)
     expect(statistical.T.DIST.RT(2, 60)).to.approximately(0.025016522, 1e-9)
