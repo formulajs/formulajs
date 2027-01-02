@@ -618,7 +618,7 @@ export function TEXTJOIN(delimiter, ignore_empty, ...args) {
   delimiter = delimiter !== null && delimiter !== undefined ? delimiter : ''
 
   let flatArgs = utils.flatten(args)
-  let textToJoin = ignore_empty ? flatArgs.filter((text) => text) : flatArgs
+  let textToJoin = ignore_empty ? flatArgs.filter((text) => utils.isDefined(text) && text !== '') : flatArgs
 
   if (Array.isArray(delimiter)) {
     delimiter = utils.flatten(delimiter)

@@ -389,6 +389,18 @@ describe('Text', () => {
     expect(text.TEXTJOIN(' ', true)).to.equal(error.na)
   })
 
+  it('TEXTJOIN keeps zeros when empty values are ignored', () => {
+    expect(text.TEXTJOIN(', ', true, 1, 0, 2)).to.equal('1, 0, 2')
+    expect(text.TEXTJOIN(', ', true, [[10], [0], [20]])).to.equal('10, 0, 20')
+    expect(text.TEXTJOIN(', ', true, 0, 0)).to.equal('0, 0')
+    expect(text.TEXTJOIN(['-', '+'], true, 1, 0, 2)).to.equal('1-0+2')
+  })
+
+  it('TEXTJOIN still ignores empty text and empty cells', () => {
+    expect(text.TEXTJOIN(', ', true, [['a', '', null, undefined, 'b']])).to.equal('a, b')
+    expect(text.TEXTJOIN(', ', true, '', '')).to.equal('')
+  })
+
   it('TRIM', () => {
     expect(text.TRIM(undefined)).to.equal('')
     expect(text.TRIM(error.na)).to.equal(error.na)
