@@ -129,6 +129,14 @@ describe('Engineering', () => {
     expect(engineering.COMPLEX(1, 1, 'k')).to.equal(error.value)
   })
 
+  it('should use the unrounded factors of Excel', () => {
+    expect(engineering.CONVERT(1, 'tbs', 'm3')).to.approximately(0.00001478676478125, 0.00001478676478125 * 1e-12)
+    expect(engineering.CONVERT(1, 'tsp', 'm3')).to.approximately(0.00000492892159375, 0.00000492892159375 * 1e-12)
+    expect(engineering.CONVERT(1, 'grain', 'kg')).to.approximately(0.00006479891, 0.00006479891 * 1e-12)
+    expect(engineering.CONVERT(1, 'lcwt', 'kg')).to.approximately(50.80234544, 50.80234544 * 1e-12)
+    expect(engineering.CONVERT(1, 'bushel', 'm3')).to.approximately(0.03523907016688, 0.03523907016688 * 1e-12)
+  })
+
   it('CONVERT', () => {
     expect(engineering.CONVERT(1, 'lbm', 'kg')).to.approximately(0.45359237, 1e-9)
     // expect(engineering.CONVERT(68, 'F', 'C')).to.equal(20);
