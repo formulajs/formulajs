@@ -92,7 +92,7 @@ export function ACCRINT(issue, first_interest, settlement, rate, par, frequency,
   }
 
   // Set default values
-  par = par || 0
+  par = par === undefined ? 1000 : par
   basis = basis || 0
 
   // Compute accrued interest
